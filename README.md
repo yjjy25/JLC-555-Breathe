@@ -24,7 +24,7 @@ python tools/check_cli.py --exe "D:/EDA/lceda-pro.exe"
 #嘉立创EDA AI生态热身赛
 ## USB-C 供电与充电
 
-下载整个仓库，用专业版打开 [硬件工程](hardware/JLC-555-Breathe.eprj3)，保留同级目录。查看[原理图](outputs/schematic.svg)和[从原理图导出的 Protel2 网表](outputs/schematic.net)。原理图和 PCB 布局已完成，待布线。
+下载整个仓库，用专业版打开 [硬件工程](hardware/JLC-555-Breathe.eprj3)，保留同级目录。查看[原理图](outputs/schematic.svg)和[从原理图导出的 Protel2 网表](outputs/schematic.net)。原理图、PCB 布局和双层布线已完成。
 
 ~~~powershell
 python -m unittest discover -s tests -p "test_power.py" -v
@@ -52,6 +52,18 @@ python -m unittest discover -s tests -p "test_light.py" -v
 python -m unittest discover -s tests -p "test_layout.py" -v
 ~~~
 
-预期 3 项通过。脚本直接读取 PCB1.epcb2，比较全部器件的唯一标识和引脚网络，核对 48 × 32 mm、R2 mm 的圆角板框及接口朝向，再检查 J1 的 4 个屏蔽槽孔。布局阶段保留 64 条待布飞线，不能用于加工。
+预期 3 项通过。脚本直接读取 PCB1.epcb2，比较全部器件的唯一标识和引脚网络，核对 48 × 32 mm、半径 2 mm 的圆角板框及接口朝向，再检查 J1 的 4 个屏蔽槽孔。布局检查在布线前保留 64 条待布飞线，布线阶段已完成并单独复验。
 
 J1 使用 [TYPE-C-31-M-16，C283541](https://item.szlcsc.com/datasheet/TYPE-C-31-M-16/269352.html)。按厂家推荐焊盘图将工程内的四个金属化槽调至 0.60 × 1.40 mm，两列中心距 8.64 mm，两排中心距 3.80 mm。J1 和 SW1 伸出板外的图形放在装配层。替换器件或更新系统库封装时应复跑上述检查。J2 为 PH 2.0 mm 直插立式座，接线前核实插头端序。
+
+
+
+## PCB 布线
+
+使用嘉立创 EDA 专业版自动布线引擎在顶层和底层完成 64 条飞线。重新打开工程后由 CLI 回读到 227 段铜线、3 个过孔、1 个底层 GND 实心覆铜和 0 条飞线。PCB DRC 返回 `passed`，错误数为 0。底层覆铜边界向板边内缩 0.5 mm，覆铜重建后再次保存并重新打开工程。
+
+~~~powershell
+python -m unittest discover -s tests -p "test_route.py" -v
+~~~
+
+预期 3 项通过。测试直接读取保存后的 PCB 源文件和 CLI 生成的 `outputs/pcb-check.json`，检查 30 个器件、84 个焊盘、82 个联网焊盘、板框、零飞线和 DRC 结果。自动布线和静态 DRC 不能替代样板实测，生产前仍须检查封装、焊接方向、充电温升和电池保护板。
