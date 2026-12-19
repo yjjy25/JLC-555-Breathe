@@ -24,7 +24,7 @@ python tools/check_cli.py --exe "D:/EDA/lceda-pro.exe"
 #嘉立创EDA AI生态热身赛
 ## USB-C 供电与充电
 
-下载整个仓库，用专业版打开 [硬件工程](hardware/JLC-555-Breathe.eprj3)，保留同级目录。查看[原理图](outputs/schematic.svg)和[从原理图导出的 Protel2 网表](outputs/schematic.net)。原理图已完成，PCB 尚未布局。
+下载整个仓库，用专业版打开 [硬件工程](hardware/JLC-555-Breathe.eprj3)，保留同级目录。查看[原理图](outputs/schematic.svg)和[从原理图导出的 Protel2 网表](outputs/schematic.net)。原理图和 PCB 布局已完成，待布线。
 
 ~~~powershell
 python -m unittest discover -s tests -p "test_power.py" -v
@@ -45,3 +45,13 @@ python -m unittest discover -s tests -p "test_light.py" -v
 ~~~
 
 预期 3 项通过。分别核对定时与去耦、LED 极性与负反馈、整张原理图的 30 个器件和 18 个网络。单独的空脚为 SW1 的 1 脚和 U2 的 7 脚。
+
+## PCB 布局检查
+
+~~~powershell
+python -m unittest discover -s tests -p "test_layout.py" -v
+~~~
+
+预期 3 项通过。脚本直接读取 PCB1.epcb2，比较全部器件的唯一标识和引脚网络，核对 48 × 32 mm、R2 mm 的圆角板框及接口朝向，再检查 J1 的 4 个屏蔽槽孔。布局阶段保留 64 条待布飞线，不能用于加工。
+
+J1 使用 [TYPE-C-31-M-16，C283541](https://item.szlcsc.com/datasheet/TYPE-C-31-M-16/269352.html)。按厂家推荐焊盘图将工程内的四个金属化槽调至 0.60 × 1.40 mm，两列中心距 8.64 mm，两排中心距 3.80 mm。J1 和 SW1 伸出板外的图形放在装配层。替换器件或更新系统库封装时应复跑上述检查。J2 为 PH 2.0 mm 直插立式座，接线前核实插头端序。
