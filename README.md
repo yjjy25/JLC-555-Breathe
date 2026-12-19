@@ -67,3 +67,21 @@ python -m unittest discover -s tests -p "test_route.py" -v
 ~~~
 
 预期 3 项通过。测试直接读取保存后的 PCB 源文件和 CLI 生成的 `outputs/pcb-check.json`，检查 30 个器件、84 个焊盘、82 个联网焊盘、板框、零飞线和 DRC 结果。自动布线和静态 DRC 不能替代样板实测，生产前仍须检查封装、焊接方向、充电温升和电池保护板。
+
+## 制造文件导出
+
+Gerber、STEP 和网表由嘉立创 EDA 专业版 4.1.128 导出。BOM 和贴片坐标也保存在 `outputs/`，可以直接交给后续打样流程。
+
+~~~powershell
+python -m unittest discover -s tests -p "test_manufacturing.py" -v
+~~~
+
+预期 1 项通过。测试检查 Gerber 压缩包中的顶层、底层、丝印、板框和钻孔文件，并确认 BOM、贴片坐标、PCB Protel2 网表和 STEP 文件非空。
+
+```text
+outputs/JLC-555-Breathe-Gerber.zip
+outputs/JLC-555-Breathe-BOM.csv
+outputs/JLC-555-Breathe-PNP.csv
+outputs/JLC-555-Breathe-PCB.net
+outputs/JLC-555-Breathe.step
+```
