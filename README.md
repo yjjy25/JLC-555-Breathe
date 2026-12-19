@@ -24,7 +24,7 @@ python tools/check_cli.py --exe "D:/EDA/lceda-pro.exe"
 #嘉立创EDA AI生态热身赛
 ## USB-C 供电与充电
 
-下载整个仓库，用专业版打开 [硬件工程](hardware/JLC-555-Breathe.eprj3)，保留同级目录。查看[原理图](outputs/schematic.svg)和[从原理图导出的 Protel2 网表](outputs/schematic.net)。当前提交先完成电源部分，PCB 尚未布局。
+下载整个仓库，用专业版打开 [硬件工程](hardware/JLC-555-Breathe.eprj3)，保留同级目录。查看[原理图](outputs/schematic.svg)和[从原理图导出的 Protel2 网表](outputs/schematic.net)。原理图已完成，PCB 尚未布局。
 
 ~~~powershell
 python -m unittest discover -s tests -p "test_power.py" -v
@@ -35,3 +35,13 @@ python -m unittest discover -s tests -p "test_power.py" -v
 - J1 用于 5 V 输入。R1 和 R2 分别将 CC1 和 CC2 经 5.1 kΩ 下拉，无数据及 PD 功能。F1 为输入自恢复保险丝。
 - U1 选用 [MCP73831T-2ACI/OT](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP73831-Family-Data-Sheet-DS20001984H.pdf)。按手册第 5 章公式，12 kΩ 对应标称恒流 1000 / 12 ≈ 83 mA。J2 的 1 脚为 BAT 正极，2 脚为 GND。黄灯 D2 指示充电状态。
 - 参考 [Microchip AN1149](https://ww1.microchip.com/downloads/en/AppNotes/01149c.pdf) 的分流供电电路。正常接入 5 V 后由 D1 供灯，Q1 截止。拔线后 R5 拉低栅极，Q1 导通。SW1 仅切换灯光。这个电路没有电芯温度检测，没有反接保护。不要使用裸电芯，也不要仅凭插头形状判断极性。
+
+## 呼吸灯
+
+[低压 CMOS 计时器 LMC555](https://www.ti.com/lit/ds/symlink/lmc555.pdf) 的 3 脚通过 R6 给 C4 充放电，2 脚与 6 脚检测电容电压，7 脚有意悬空，参考数据手册 §8.2.5。R7 与 R8 取样缓慢起伏的电压，[TLV9001](https://www.ti.com/lit/ds/symlink/tlv9001.pdf) 根据 R11 的压降调节 D3 电流。C8 提供高频反馈。3.7 V 下的理论周期约 3.09 s，峰值约 2.90 mA。电容直流偏压、器件公差和实际亮度有待实测。
+
+~~~powershell
+python -m unittest discover -s tests -p "test_light.py" -v
+~~~
+
+预期 3 项通过。分别核对定时与去耦、LED 极性与负反馈、整张原理图的 30 个器件和 18 个网络。单独的空脚为 SW1 的 1 脚和 U2 的 7 脚。
